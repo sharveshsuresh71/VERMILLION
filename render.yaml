@@ -1,0 +1,14 @@
+services:
+  - type: worker
+    name: vermilion-worker
+    runtime: node
+    rootDir: worker
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: { name: vermilion-db, property: connectionString }
+      - key: ANTHROPIC_API_KEY
+        sync: false
+databases:
+  - name: vermilion-db

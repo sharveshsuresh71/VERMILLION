@@ -1,0 +1,81 @@
+/* Vermilion design system, styled after the MONS token set. Colours, type and HUD surfaces only. */
+:root {
+  --bg: #E6E8EA; --soft: #CBD7D7; --mid: #4D4A4E; --ink: #111012;
+  --red: #E0313F; --panel: #1B1C1F; --panel-text: #E9EAEC;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: Sora, system-ui, sans-serif; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+a { color: var(--ink); text-decoration: none; }
+a:hover { color: var(--red); }
+.mono, .eyebrow, nav a, .tag, .btn, label, .status { font-family: "JetBrains Mono", ui-monospace, monospace; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+
+/* Header: logo chip + nav pill, as in the MONS header */
+.header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.logo { display: inline-flex; align-items: center; gap: 3px; background: var(--panel); color: var(--panel-text);
+  height: 40px; padding: 0 14px; clip-path: polygon(5px 0, 100% 0, 100% 100%, 0 100%, 0 5px); font-weight: 700; letter-spacing: .08em; }
+.logo i { display: inline-block; width: 5px; height: 14px; background: var(--red); transform: skewX(-20deg); margin-left: 3px; }
+.nav { display: flex; gap: 20px; padding: 8px 18px; border: 1px solid rgba(17,16,18,.16); background: rgba(240,241,242,.55);
+  backdrop-filter: blur(8px); border-radius: 0 0 8px 8px; }
+.nav a { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
+.nav a.active { color: var(--red); }
+
+/* Hero block: eyebrow, large headline, HUD copy card */
+.hero { position: relative; margin: 48px 0 32px; }
+.eyebrow { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--mid); margin: 0 0 10px; }
+.wordmark { font-weight: 900; font-size: clamp(56px, 12vw, 140px); line-height: .95; letter-spacing: -.02em; margin: 0; }
+.headline { font-weight: 600; font-size: clamp(18px, 2.4vw, 26px); letter-spacing: -.025em; line-height: 1.15; margin: 14px 0 0; max-width: 34ch; }
+.chevron { height: 8px; width: 120px; background: var(--red); margin: 18px 0 0; clip-path: polygon(0 0, 92% 0, 100% 50%, 92% 100%, 0 100%); }
+
+/* HUD surfaces with corner cuts */
+.panel { background: var(--panel); color: var(--panel-text); padding: 18px 20px; clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px); }
+.card { background: rgba(236,238,240,.5); backdrop-filter: blur(16px) saturate(120%); border: 1px solid rgba(255,255,255,.85);
+  padding: 18px 20px; clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%, 0 14px); }
+.card h2 { margin: 0 0 12px; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+
+/* Red tags with cut corners, as in the MONS kit tags */
+.tag { display: inline-block; background: var(--red); color: #fff; font-weight: 700; font-size: 11px; letter-spacing: .02em;
+  text-transform: uppercase; padding: 0 .64em; height: 22px; line-height: 22px;
+  clip-path: polygon(0 0, calc(100% - 5px) 0, 100% 5px, 100% 100%, 5px 100%, 0 calc(100% - 5px)); }
+.tag.ok { background: var(--ink); }
+.tag.warn { background: var(--red); }
+
+/* Forms and buttons */
+input, select { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid rgba(17,16,18,.25); background: rgba(255,255,255,.6);
+  color: var(--ink); min-height: 40px; }
+input:focus, select:focus { outline: 2px solid var(--red); outline-offset: 1px; }
+.row { display: flex; gap: 8px; align-items: stretch; margin: 8px 0; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 0; }
+.row > .fixed { flex: 0 0 auto; }
+.btn { appearance: none; border: 0; background: var(--ink); color: var(--panel-text); font-size: 12px; font-weight: 600;
+  letter-spacing: .12em; text-transform: uppercase; padding: 0 18px; min-height: 40px; cursor: pointer;
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px); }
+.btn:hover { background: var(--red); }
+.btn:disabled { opacity: .4; cursor: not-allowed; background: var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px rgba(17,16,18,.35); }
+.btn.ghost:hover { color: #fff; }
+.help { font-size: 13px; color: var(--mid); margin: 8px 0 0; }
+.msg { font-family: "JetBrains Mono", monospace; font-size: 12px; margin-top: 12px; }
+
+/* Lists and stats */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: 8px; }
+.stat { background: var(--panel); color: var(--panel-text); padding: 16px; clip-path: polygon(10px 0, 100% 0, 100% 100%, 0 100%, 0 10px); }
+.stat b { display: block; font-size: 34px; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+.stat span { font-family: "JetBrains Mono", monospace; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: #9aa0a6; }
+.list { list-style: none; padding: 0; margin: 12px 0 0; border-top: 1px solid rgba(17,16,18,.18); }
+.list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(17,16,18,.12); font-family: "JetBrains Mono", monospace; font-size: 13px; flex-wrap: wrap; }
+.log li { font-size: 12px; }
+.log code { color: var(--mid); }
+.steps { display: flex; gap: 8px; align-items: center; margin: 6px 0; flex-wrap: wrap; }
+.steps .row { margin: 0; flex: 1; }
+.hatch { height: 6px; background: repeating-linear-gradient(-45deg, var(--ink) 0 2px, transparent 2px 6px); margin: 14px 0; }
+
+@media (max-width: 640px) {
+  .wrap { padding: 16px 14px 48px; }
+  .nav { gap: 12px; padding: 6px 12px; }
+  .nav a { font-size: 11px; }
+  .row > .fixed { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
