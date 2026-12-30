@@ -15,7 +15,7 @@ export default async function Run({ params }) {
   return (
     <main>
       <p className="eyebrow">Run {run.id.slice(0, 8)}</p>
-      <h1 className="wordmark" style={{ fontSize: "clamp(40px, 8vw, 84px)" }}>{run.status.replace("_", " ").toUpperCase()}</h1>
+      <h1 className="wordmark" style={{ fontSize: "clamp(40px, 8vw, 84px)" }}>{run.status.replace(/_/g, " ").toUpperCase()}</h1>
       <section className="card" style={{ marginTop: 24 }}>
         {run.status === "awaiting_approval" && run.pending_approval && (
           <div className="card">
