@@ -16,7 +16,7 @@ person to approve the exact values shown.
 2. **Migrate:** `cd worker && DATABASE_URL=... npm run migrate`. Safe to re-run.
 3. **Create an account:** open `/login` and choose Create account. The first account becomes admin. Set `ALLOWED_EMAILS` to a comma-separated allowlist if you want to restrict signups.
 4. **Vercel:** set the `web/` root directory and the environment variables from `.env.example`. `AUTH_SECRET` must be 32+ random characters (`openssl rand -base64 48`).
-5. **Render:** deploy `render.free.yaml` for the free web-service worker, or `render.yaml` for a paid background worker. Set `DATABASE_URL`, `CONNECTORS`, and connector tokens.
+5. **Render:** deploy `render.free.yaml` for the free web-service worker, or `render.yaml` for a paid background worker. Set `DATABASE_URL`, `GEMINI_API_KEY`, `CONNECTORS`, and connector tokens. Set `STORAGE=neon` on both Render and Vercel.
 
 ## Roles
 
@@ -83,7 +83,11 @@ inbox. Failed sends retry up to five times.
 
 ## Storage
 
-Screenshots and uploads go to S3-compatible object storage (`STORAGE=s3`). Cloudflare R2 is the recommended free-tier option. Use `STORAGE=fs` only for local work; Render's filesystem is ephemeral.
+Screenshots and uploads are stored in Neon PostgreSQL (`STORAGE=neon`) in the `object_storage` table as BYTEA data. This removes the Cloudflare R2 requirement and keeps files persistent across Render restarts. Uploads are limited to 10 MB each by the API. Database storage is shared with your app data, so monitor your Neon storage quota. Use `STORAGE=fs` only for local development; Render's filesystem is ephemeral.
+
+## AI planner
+
+The optional planning-label step uses the Gemini API. Set `GEMINI_API_KEY` on Render and `VERMILLION_MODEL=gemini-helium` (or another model enabled for your API key). If Gemini is unavailable, the worker safely falls back to its deterministic planner; the LLM cannot change recorded actions or targets.
 
 ## Known limits
 

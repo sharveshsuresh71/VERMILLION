@@ -1,6 +1,6 @@
 # Running the worker on Render's free plan
 
-Use `render.free.yaml` (Web Service, plan `free`). The paid `render.yaml` (background worker) is unchanged.
+Use `render.free.yaml` (Web Service, plan `free`). The paid `render.yaml` (background worker) is for paid plans.
 
 ## What the free adapter adds
 - `worker/health.js`: a read-only HTTP server, started only when Render sets `PORT`.
@@ -14,9 +14,7 @@ Use `render.free.yaml` (Web Service, plan `free`). The paid `render.yaml` (backg
 - Scheduled runs (cron) do not fire during sleep. A run queued while asleep waits until the service wakes.
 - Lease recovery still works after a restart. A connector step in flight is sent to `needs_review`, never retried automatically.
 
-## Keep it awake (optional, free)
-Point an external uptime monitor at `https://<service>.onrender.com/health` every 5–10 minutes.
-This is a setup step in your own account.
+There is no reliable always-on guarantee on the free plan. Do not rely on this service for time-critical scheduled runs; use a paid background worker for continuous execution.
 
 ## Required environment variables
 Same as `render.yaml`. `PORT` is supplied by Render and must not be set by hand.

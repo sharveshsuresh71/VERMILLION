@@ -8,8 +8,10 @@ services:
     envVars:
       - key: DATABASE_URL
         sync: false
-      - key: ANTHROPIC_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
+      - key: VERMILLION_MODEL
+        value: gemini-helium
       - key: CONNECTORS
         sync: false
       - key: APPS_TOKEN
@@ -19,17 +21,7 @@ services:
       - key: BROWSER_ALLOWED_HOSTS
         sync: false
       - key: STORAGE
-        value: s3
-      - key: S3_BUCKET
-        sync: false
-      - key: S3_REGION
-        value: auto
-      - key: S3_ENDPOINT
-        sync: false
-      - key: AWS_ACCESS_KEY_ID
-        sync: false
-      - key: AWS_SECRET_ACCESS_KEY
-        sync: false
+        value: neon
       - key: SLACK_WEBHOOK_URL
         sync: false
       - key: RESEND_API_KEY
