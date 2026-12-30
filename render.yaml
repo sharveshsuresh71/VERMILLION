@@ -1,14 +1,42 @@
+# Render backend: the worker only. The web app deploys to Vercel; the database is Neon.
 services:
   - type: worker
     name: vermilion-worker
-    runtime: node
-    rootDir: worker
-    buildCommand: npm install
-    startCommand: npm start
+    runtime: docker
+    dockerfilePath: ./worker/Dockerfile
+    dockerContext: ./worker
     envVars:
       - key: DATABASE_URL
-        fromDatabase: { name: vermilion-db, property: connectionString }
+        sync: false
       - key: ANTHROPIC_API_KEY
         sync: false
-databases:
-  - name: vermilion-db
+      - key: CONNECTORS
+        sync: false
+      - key: APPS_TOKEN
+        sync: false
+      - key: BROWSER_ENABLED
+        value: "1"
+      - key: BROWSER_ALLOWED_HOSTS
+        sync: false
+      - key: STORAGE
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ENDPOINT
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL_TO
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata

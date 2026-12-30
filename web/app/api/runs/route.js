@@ -1,17 +1,30 @@
 import { pool } from "@/lib/db";
+import { requireRole } from "@/lib/auth";
+import { audit } from "@/lib/audit";
+import { recordingForUser, teamIdsFor } from "@/lib/scope";
+export const runtime = "nodejs";
 
-// POST: start a run for a planned recording. GET: list recent runs.
+// POST: start a run for a planned recording in your team (operator). GET: recent runs in your teams (viewer).
 export async function POST(req) {
-  const { recordingId, inputs = {} } = await req.json();
-  const { rows } = await pool.query(`SELECT status FROM recordings WHERE id = $1`, [recordingId]);
-  if (!rows[0]) return Response.json({ error: "unknown recording" }, { status: 404 });
-  if (rows[0].status === "recorded") return Response.json({ error: "plan not ready yet" }, { status: 409 });
+  const auth = await requireRole(req, "operator");
+  if (auth.error) return auth.error;
+  const { recordingId, inputs = {} } = await req.json().catch(() => ({}));
+  const rec = await recordingForUser(auth.user, recordingId);
+  if (!rec) return Response.json({ error: "unknown recording" }, { status: 404 });
+  if (rec.status !== "planned") return Response.json({ error: "recording is not planned" }, { status: 409 });
   const id = crypto.randomUUID();
-  await pool.query(`INSERT INTO runs (id, recording_id, inputs) VALUES ($1, $2, $3)`, [id, recordingId, JSON.stringify(inputs)]);
+  await pool.query(`INSERT INTO runs (id, recording_id, inputs, started_by) VALUES ($1, $2, $3, $4)`,
+    [id, recordingId, JSON.stringify(inputs), auth.user.id]);
+  await audit(auth.user.id, "run.start", id, { recordingId });
   return Response.json({ id });
 }
 
-export async function GET() {
-  const { rows } = await pool.query(`SELECT id, recording_id, status, updated_at FROM runs ORDER BY created_at DESC LIMIT 50`);
+export async function GET(req) {
+  const auth = await requireRole(req, "viewer");
+  if (auth.error) return auth.error;
+  const ids = await teamIdsFor(auth.user);
+  const { rows } = await pool.query(
+    `SELECT r.id, r.recording_id, r.status, r.updated_at FROM runs r JOIN recordings rec ON rec.id = r.recording_id
+     WHERE rec.team_id = ANY($1::uuid[]) ORDER BY r.created_at DESC LIMIT 50`, [ids]);
   return Response.json(rows);
 }

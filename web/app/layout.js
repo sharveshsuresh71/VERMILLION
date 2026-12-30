@@ -16,7 +16,7 @@ export default function RootLayout({ children }) {
           <header className="header">
             <Link href="/" className="logo" aria-label="Vermilion home">VERMILION<i /><i /><i /></Link>
             <nav className="nav">
-              <Link href="/">Record</Link><Link href="/runs">Runs</Link><Link href="/schedules">Schedules</Link><Link href="/dashboard">Dashboard</Link>
+              <Link href="/">Record</Link><Link href="/inbox">Inbox</Link><Link href="/teams">Teams</Link><Link href="/account">Account</Link><Link href="/runs">Runs</Link><Link href="/schedules">Schedules</Link><Link href="/dashboard">Dashboard</Link>
             </nav>
           </header>
           {children}

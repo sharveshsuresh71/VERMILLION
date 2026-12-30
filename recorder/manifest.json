@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Vermilion Recorder",
+  "version": "0.1.0",
+  "description": "Record a web workflow and save it to Vermilion.",
+  "permissions": ["storage", "activeTab"],
+  "host_permissions": ["https://YOUR-APP.vercel.app/*"],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [{ "matches": ["https://*/*"], "js": ["content.js"], "run_at": "document_idle", "all_frames": false }],
+  "action": { "default_popup": "popup.html" }
+}
