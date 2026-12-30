@@ -1,0 +1,48 @@
+# Render FREE option: the worker as a Web Service so it can run on the free plan.
+# Read docs/RENDER_FREE.md first. The free plan sleeps after ~15 min without inbound HTTP,
+# which pauses the worker. Recovery is safe (leases expire, in-flight connector steps go to
+# needs_review, never auto-retried), but runs are delayed while asleep. Use an external pinger
+# on /health for near-continuous operation. The paid background worker stays in render.yaml.
+services:
+  - type: web
+    name: vermilion-worker-free
+    runtime: docker
+    plan: free
+    dockerfilePath: ./worker/Dockerfile
+    dockerContext: ./worker
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: CONNECTORS
+        sync: false
+      - key: APPS_TOKEN
+        sync: false
+      - key: BROWSER_ENABLED
+        value: "1"
+      - key: BROWSER_ALLOWED_HOSTS
+        sync: false
+      - key: STORAGE
+        value: s3
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        value: auto
+      - key: S3_ENDPOINT
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: SLACK_WEBHOOK_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: NOTIFY_EMAIL_TO
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: TZ
+        value: Asia/Kolkata

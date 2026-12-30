@@ -10,6 +10,7 @@ import { isConnectorTarget, requiresApproval } from "./policy.js";
 import { BrowserSession } from "./browser.js";
 import { putObject, getObject } from "./storage.js";
 import { dispatchPending } from "./notify.js";
+import { createHealthServer, health, markTick } from "./health.js";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -327,6 +328,7 @@ const idle = new Promise(r => (resolveIdle = r));
 
 async function tick() {
   if (stopping) return resolveIdle();
+  markTick();
   try {
     await recoverStale();
     await planPending();
@@ -342,9 +344,12 @@ async function tick() {
 
 export function requestStop() { stopping = true; }
 
+let httpServer = null;
 async function shutdown() {
   console.log("SIGTERM: finishing the current step, then releasing work");
   requestStop();
+  health.stopping = true;
+  httpServer?.close();
   const forced = setTimeout(() => { console.error("shutdown grace expired"); process.exit(1); }, SHUTDOWN_GRACE_MS);
   forced.unref?.();
   await idle;
@@ -356,5 +361,10 @@ if (process.env.VERMILION_NO_START !== "1" && process.argv[1]?.endsWith("index.j
   console.log(`vermilion worker started (${WORKER_ID})`);
   process.on("SIGTERM", shutdown);
   process.on("SIGINT", shutdown);
+  // Only when the platform sets PORT (Render Web Service). Background workers leave it unset.
+  if (process.env.PORT) {
+    httpServer = await createHealthServer({ port: Number(process.env.PORT), pool, staleMs: HEARTBEAT_MS * 8 });
+    console.log(`health endpoints on :${process.env.PORT}`);
+  }
   tick();
 }
