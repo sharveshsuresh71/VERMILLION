@@ -6,7 +6,7 @@ person to approve the exact values shown.
 
 ## Layout
 
-- `web/`: Next.js app, deployed to **Vercel**. Google sign-in, role-checked API routes, run pages.
+- `web/`: Next.js app, deployed to **Vercel**. Email/password sign-in, role-checked API routes, run pages.
 - `worker/`: Node worker, deployed to **Render** as a background worker. Plans and executes runs.
 - `db/`: baseline schema (`schema.sql`) and ordered migrations (`migrations/`), for **Neon** Postgres.
 
@@ -14,11 +14,9 @@ person to approve the exact values shown.
 
 1. **Database (Neon):** create a project, copy the connection string into `DATABASE_URL`.
 2. **Migrate:** `cd worker && DATABASE_URL=... npm run migrate`. Safe to re-run.
-3. **Google sign-in:** create an OAuth client (Web application). Add the redirect URI
-   `${APP_URL}/api/auth/callback`. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
-4. **Vercel:** set the `web/` root directory and the environment variables from `.env.example`.
-   `AUTH_SECRET` must be 32+ random characters (`openssl rand -base64 48`).
-5. **Render:** deploy `render.yaml` (worker only). Set `DATABASE_URL`, `CONNECTORS`, and connector tokens.
+3. **Create an account:** open `/login` and choose Create account. The first account becomes admin. Set `ALLOWED_EMAILS` to a comma-separated allowlist if you want to restrict signups.
+4. **Vercel:** set the `web/` root directory and the environment variables from `.env.example`. `AUTH_SECRET` must be 32+ random characters (`openssl rand -base64 48`).
+5. **Render:** deploy `render.free.yaml` for the free web-service worker, or `render.yaml` for a paid background worker. Set `DATABASE_URL`, `CONNECTORS`, and connector tokens.
 
 ## Roles
 
@@ -85,7 +83,7 @@ inbox. Failed sends retry up to five times.
 
 ## Storage
 
-Screenshots and uploads go to S3-compatible object storage (`STORAGE=s3`). Use `STORAGE=fs` only for local work.
+Screenshots and uploads go to S3-compatible object storage (`STORAGE=s3`). Cloudflare R2 is the recommended free-tier option. Use `STORAGE=fs` only for local work; Render's filesystem is ephemeral.
 
 ## Known limits
 
