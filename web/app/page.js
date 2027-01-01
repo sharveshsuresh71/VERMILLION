@@ -1,51 +1,37 @@
 import { pool } from "@/lib/db";
 import { requirePageUser } from "@/lib/page-auth";
-import { runForUser } from "@/lib/scope";
-import ApproveButton from "./approve";
+import { teamIdsFor } from "@/lib/scope";
 
 export const dynamic = "force-dynamic";
 
-// Run detail: status, the step log, and the pending step with the exact values to review.
-export default async function Run({ params }) {
+// Only runs where every step really executed count as verified. Dry-run steps (browser steps
+// until the Phase 2 runtime exists) are reported separately and never credited as time saved.
+const MINUTES_PER_RUN = Number(process.env.MANUAL_MINUTES_PER_RUN || 12);
+
+export default async function Dashboard() {
   const user = await requirePageUser();
-  const { id } = await params;
-  const access = await runForUser(user, id);
-  const run = access.run;
-  if (!run) return <main><section className="card"><p>Run not found.</p></section></main>;
+  const ids = await teamIdsFor(user);
+  const { rows } = await pool.query(`
+    SELECT
+      COUNT(*) FILTER (WHERE status = 'done' AND NOT jsonb_path_exists(run_log, '$[*] ? (@.status == "dry-run")'))::int AS verified,
+      COUNT(*) FILTER (WHERE status = 'done' AND jsonb_path_exists(run_log, '$[*] ? (@.status == "dry-run")'))::int AS unverified,
+      COUNT(*) FILTER (WHERE status = 'failed')::int AS failed,
+      COUNT(*) FILTER (WHERE status = 'awaiting_approval')::int AS pending
+    FROM runs r JOIN recordings rec ON rec.id = r.recording_id WHERE rec.team_id = ANY($1::uuid[])`, [ids]);
+  const { verified, unverified, failed, pending } = rows[0];
+  const hoursSaved = ((verified * MINUTES_PER_RUN) / 60).toFixed(1);
   return (
     <main>
-      <p className="eyebrow">Run {run.id.slice(0, 8)}</p>
-      <h1 className="wordmark" style={{ fontSize: "clamp(40px, 8vw, 84px)" }}>{run.status.replace(/_/g, " ").toUpperCase()}</h1>
-      <section className="card" style={{ marginTop: 24 }}>
-        {run.status === "awaiting_approval" && run.pending_approval && (
-          <div className="card">
-            <p>Waiting on step <code>{run.pending_approval.stepId}</code>: {run.pending_approval.action} on <code>{run.pending_approval.target}</code>
-              {run.pending_approval.value != null && <> with value <code>{String(run.pending_approval.value)}</code></>}</p>
-          </div>
-        )}
-        <ApproveButton
-          runId={run.id}
-          pending={run.status === "awaiting_approval" ? run.pending_approval : null}
-        />
-        {run.status === "needs_review" && <p className="help">This step's outcome is unknown. Resolve it from the inbox.</p>}
-        <ol className="list log">
-          {run.run_log.map((e, i) => (
-            <li key={i}>
-              <code>{new Date(e.ts).toLocaleTimeString()}</code>
-              <span>{e.step}</span>
-              <span className={`tag ${e.status === "failed" ? "warn" : "ok"}`}>{e.status}</span>
-              <span style={{ flexBasis: "100%" }}>{e.detail}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="card" style={{ marginTop: 16 }}>
-        <h2>Screenshots</h2>
-        {run.run_log.filter(e => e.status === "verified").map((e, i) => (
-          <figure key={i}><figcaption>{e.step}: {e.detail}</figcaption>
-            <img alt={`step ${e.step}`} src={`/api/runs/${run.id}/screens/${e.step}`} style={{ maxWidth: "100%" }} /></figure>
-        ))}
-      </section>
+      <p className="eyebrow">Impact</p>
+      <h1 className="wordmark" style={{ fontSize: "clamp(40px, 8vw, 84px)" }}>DASHBOARD</h1>
+      <div className="stats" style={{ marginTop: 24 }}>
+        <div className="stat"><b>{verified}</b><span>Verified runs</span></div>
+        <div className="stat"><b>{unverified}</b><span>Dry-run (not counted)</span></div>
+        <div className="stat"><b>{failed}</b><span>Failed runs</span></div>
+        <div className="stat"><b>{pending}</b><span>Awaiting approval</span></div>
+        <div className="stat"><b>{hoursSaved}h</b><span>Time saved (verified only)</span></div>
+      </div>
+      <p className="help" style={{ marginTop: 16 }}>Assumes {MINUTES_PER_RUN} manual minutes per verified run. Set MANUAL_MINUTES_PER_RUN to your own baseline.</p>
     </main>
   );
 }
